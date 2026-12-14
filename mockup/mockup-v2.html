@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>MGD Sales Target 2027 · Mockup v2</title>
+<script src="../lib/echarts.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body {
+    width:100%; height:100%; overflow:hidden;
+    background:#050b16;
+    font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+    color:#c8d8ea;
+  }
+  #stage {
+    position:absolute; top:50%; left:50%;
+    width:1920px; height:1080px;
+    transform-origin:center center;
+    background:
+      radial-gradient(ellipse 1200px 700px at 50% -10%, rgba(0,120,200,.22), transparent 70%),
+      radial-gradient(ellipse 900px 600px at 100% 100%, rgba(0,180,220,.10), transparent 70%),
+      #050b16;
+    padding:26px 34px 22px;
+    display:flex; flex-direction:column;
+  }
+  /* 顶栏 */
+  header {
+    display:flex; align-items:flex-end; justify-content:space-between;
+    padding-bottom:16px; margin-bottom:18px;
+    border-bottom:1px solid rgba(0,190,255,.18); position:relative;
+  }
+  header::after { content:''; position:absolute; left:0; bottom:-1px; width:340px; height:2px;
+    background:linear-gradient(90deg,#00d4ff,transparent); }
+  h1 { font-size:34px; font-weight:600; letter-spacing:2px; color:#eaf6ff;
+    text-shadow:0 0 24px rgba(0,190,255,.55); white-space:nowrap; }
+  h1 span { color:#00d4ff; }
+  .sub { font-size:14px; color:#5f7d9c; margin-top:7px; letter-spacing:1.2px; }
+  .hdr-right { display:flex; flex-direction:column; align-items:flex-end; gap:8px;
+    text-align:right; font-size:11.5px; color:#5f7d9c; }
+  .hdr-right b { color:#8fb8d8; font-weight:500; }
+  .hd-meta { font-size:11.5px; color:#5f7d9c; letter-spacing:.5px; white-space:nowrap; }
+  .hd-meta b { color:#8fb8d8; font-weight:500; }
+  .sync-badge { display:inline-block; padding:2px 9px; border-radius:9px; font-size:10.5px;
+    letter-spacing:.8px; margin-right:8px; background:rgba(255,179,64,.10); color:#ffb340;
+    border:1px solid rgba(255,179,64,.32); }
+  .lang-switch { display:inline-flex; gap:0; margin-bottom:9px;
+    border:1px solid rgba(0,190,255,.28); border-radius:4px; overflow:hidden;
+    background:rgba(0,120,190,.06); }
+  .lang-switch button { appearance:none; border:0; cursor:pointer; padding:5px 15px;
+    background:transparent; color:#5f7d9c; font-family:inherit; font-size:12.5px;
+    letter-spacing:.8px; transition:all .18s; border-right:1px solid rgba(0,190,255,.16); }
+  .lang-switch button:last-child { border-right:0; }
+  .lang-switch button:hover { color:#9dc6e6; background:rgba(0,190,255,.08); }
+  .lang-switch button.on { color:#050b16; background:linear-gradient(180deg,#00d4ff,#00a8d4);
+    font-weight:600; box-shadow:0 0 14px rgba(0,212,255,.45); }
+  /* 三栏 */
+  main { flex:1; display:grid; grid-template-columns:392px 1fr 436px; gap:20px; min-height:0; }
+  .col { display:flex; flex-direction:column; gap:18px; min-height:0; }
+  .panel { background:linear-gradient(180deg,rgba(12,26,46,.92),rgba(8,18,32,.92));
+    border:1px solid rgba(0,150,220,.22); border-radius:4px; position:relative;
+    padding:14px 16px 12px; display:flex; flex-direction:column; min-height:0; }
+  .panel::before,.panel::after { content:''; position:absolute; width:14px; height:14px;
+    border-color:#00d4ff; border-style:solid; opacity:.75; }
+  .panel::before { top:-1px; left:-1px; border-width:2px 0 0 2px; }
+  .panel::after { bottom:-1px; right:-1px; border-width:0 2px 2px 0; }
+  .panel h2 { font-size:15px; font-weight:500; letter-spacing:1.6px; color:#9dc6e6;
+    margin-bottom:12px; display:flex; align-items:center; gap:9px; flex:0 0 auto; }
+  .panel h2::before { content:''; width:3px; height:14px; background:#00d4ff; box-shadow:0 0 8px #00d4ff; }
+  .panel h2 em { font-style:normal; font-size:12px; color:#4f6d8a; margin-left:auto; letter-spacing:.5px; }
+  /* 仪表盘 */
+  .gauge-wrap { position:relative; height:152px; margin-top:-4px; }
+  .gauge-wrap #gauge { position:absolute; inset:0; height:100%; margin-top:0; }
+  .gauge-glow { position:absolute; left:50%; top:62%; width:196px; height:196px;
+    margin:-98px 0 0 -98px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle,rgba(0,212,255,.20),rgba(0,212,255,0) 68%);
+    opacity:.45; animation:gaugeBreath 4s ease-in-out infinite; }
+  @keyframes gaugeBreath { 0%,100%{opacity:.32;transform:scale(.96)} 50%{opacity:.70;transform:scale(1.04)} }
+  .gauge-center { position:absolute; left:0; right:0; top:62%; transform:translateY(-58%);
+    text-align:center; pointer-events:none; }
+  .gauge-num { font-size:37px; font-weight:600; line-height:1.05; color:#eaf6ff;
+    letter-spacing:.5px; font-variant-numeric:tabular-nums; text-shadow:0 0 18px rgba(0,212,255,.35); }
+  .gauge-sub { margin-top:5px; font-size:12.5px; color:#6b8bab; letter-spacing:.4px; }
+  .gauge-foot { display:flex; justify-content:space-between; padding:8px 6px 0;
+    border-top:1px solid rgba(0,150,220,.14); font-size:12.5px; color:#5f7d9c; }
+  .gauge-foot b { color:#00d4ff; font-weight:600; font-size:15px; }
+  /* KPI */
+  .kpi-list { display:flex; flex-direction:column; gap:6px; overflow:hidden; flex:1;
+    justify-content:space-between; padding:2px 0 4px; }
+  .note { margin-top:auto; padding-top:6px; border-top:1px dashed rgba(0,150,220,.16);
+    font-size:10.5px; line-height:1.6; color:#4f6d8a; letter-spacing:.3px; }
+  .note i { font-style:normal; color:#ffb340; }
+  .kpi-row { display:flex; flex-direction:column; gap:3px; }
+  .kpi-top { display:flex; align-items:baseline; justify-content:space-between; font-size:12px; }
+  .kpi-name { color:#8fb8d8; letter-spacing:.6px; }
+  .kpi-val { color:#eaf6ff; font-weight:600; font-size:13px; letter-spacing:.4px; }
+  .kpi-val small { color:#4f6d8a; font-weight:400; font-size:10.5px; margin-left:3px; }
+  .kpi-bar { height:5px; background:rgba(255,255,255,.06); border-radius:3px; overflow:hidden; }
+  .kpi-fill { height:100%; border-radius:3px; transition:width .9s cubic-bezier(.2,.8,.2,1); }
+  .kpi-pct { font-size:11.5px; font-weight:600; letter-spacing:.5px; }
+  .st-good{color:#25d07a}.st-warn{color:#ffb340}.st-bad{color:#ff5f6d}.st-na{color:#4f6d8a}
+  /* 中栏 */
+  #trend { flex:1; min-height:0; }
+  #deals { height:210px; }
+  .deal-note { font-size:11.5px; color:#4f6d8a; margin-top:6px; letter-spacing:.4px; }
+  .empty-tbl { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .empty-tbl th { color:#5f7d9c; font-weight:500; font-size:11px; padding:7px 8px;
+    text-align:left; border-bottom:1px solid rgba(0,150,220,.14); }
+  .empty-tbl td { text-align:center; color:#3f5a75; padding:26px 8px; font-style:italic;
+    border-bottom:1px solid rgba(0,150,220,.08); }
+  /* PFU */
+  .outcome-wrap { flex:0 0 auto; }
+  .outcome-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+  .oc-box { padding:10px 12px; border-radius:7px; border:1px solid rgba(255,255,255,.07);
+    background:linear-gradient(135deg,rgba(14,30,52,.9),rgba(8,17,30,.9)); min-height:70px; }
+  .oc-hd { display:flex; align-items:baseline; gap:8px; margin-bottom:7px; }
+  .oc-hd .n { font-size:13px; font-weight:600; letter-spacing:.4px; }
+  .oc-hd .c { font-size:18px; font-weight:700; margin-left:auto; }
+  .oc-empty { font-size:11px; color:#3f5a75; font-style:italic; }
+  .oc-won .n,.oc-won .c{color:#4ade80} .oc-close .n,.oc-close .c{color:#ff5f6d}
+  .oc-cancel .n,.oc-cancel .c{color:#94a3b8} .oc-refuse .n,.oc-refuse .c{color:#fbbf24}
+  /* 季度卡 */
+  .q-col { display:grid; grid-template-columns:1fr 1fr; gap:13px; flex:1;
+    perspective:1400px; transform-style:preserve-3d; }
+  .qcard { position:relative; padding:14px 15px 12px; border-radius:6px; cursor:pointer;
+    background:linear-gradient(150deg,rgba(16,34,58,.97),rgba(8,17,30,.97));
+    border:1px solid rgba(0,150,220,.28); border-top:3px solid #4f6d8a;
+    display:flex; flex-direction:column; backface-visibility:hidden;
+    will-change:transform,opacity; transition:border-color .2s; }
+  .qcard:hover { border-color:#00d4ff; box-shadow:0 6px 22px rgba(0,0,0,.45); }
+  .qcard.pend { border-top-color:#4f6d8a; }
+  .qcard.run { border-top-color:#00d4ff; }
+  .qcard.over { border-top-color:#25d07a; }
+  .qcard.risk { border-top-color:#ff5f6d; }
+  .q-name { font-size:15px; font-weight:600; color:#eaf6ff; letter-spacing:1px; }
+  .q-name span { color:#00d4ff; }
+  .q-tag { align-self:flex-start; margin-top:5px; font-size:10px; padding:2px 8px;
+    border-radius:8px; letter-spacing:.4px; background:rgba(79,109,138,.16);
+    color:#7fa8c8; border:1px solid rgba(79,109,138,.4); }
+  .qcard.pend .q-tag{color:#7fa8c8}.qcard.run .q-tag{color:#00d4ff;border-color:rgba(0,212,255,.4);background:rgba(0,212,255,.10)}
+  .qcard.over .q-tag{color:#25d07a;border-color:rgba(37,208,122,.4);background:rgba(37,208,122,.10)}
+  .qcard.risk .q-tag{color:#ff5f6d;border-color:rgba(255,95,109,.4);background:rgba(255,95,109,.10)}
+  .q-actual { margin-top:auto; font-size:30px; font-weight:600; color:#eaf6ff; line-height:1.1; }
+  .q-actual small { font-size:13px; font-weight:400; color:#5f7d9c; margin-left:4px; }
+  .q-meta { font-size:11px; color:#5f7d9c; margin-top:4px; }
+  .q-bar { height:6px; background:rgba(255,255,255,.07); border-radius:3px;
+    overflow:hidden; margin-top:10px; }
+  .q-bar > i { display:block; height:100%; width:0; border-radius:3px; }
+  .q-foot { display:flex; justify-content:space-between; align-items:baseline;
+    margin-top:7px; font-size:11px; color:#5f7d9c; }
+  .q-foot b { font-size:16px; color:#7fa8c8; }
+  .q-card-hint { text-align:center; font-size:11px; color:#3f5a75; margin-top:12px; letter-spacing:.4px; }
+  /* 翻牌动画 320° */
+  .qcard.flipping { animation:cardFlip320 .92s cubic-bezier(.5,.02,.2,1) forwards; z-index:5; }
+  .qcard.unflipping { animation:cardUnflip320 .62s cubic-bezier(.5,.02,.2,1) forwards; z-index:5; }
+  .q-col.fade-siblings .qcard:not(.flipping):not(.unflipping) { opacity:.14; transition:opacity .35s; }
+  @keyframes cardFlip320 {
+    0%   { transform:rotateY(0) scale(1) translateZ(0); opacity:1; }
+    42%  { transform:rotateY(150deg) scale(1.12) translateZ(30px); opacity:1; }
+    85%  { transform:rotateY(310deg) scale(1.3) translateZ(70px); opacity:1; }
+    100% { transform:rotateY(320deg) scale(1.3) translateZ(70px); opacity:0; }
+  }
+  @keyframes cardUnflip320 {
+    0%   { transform:rotateY(320deg) scale(1.3) translateZ(70px); opacity:0; }
+    55%  { transform:rotateY(160deg) scale(1.12) translateZ(30px); opacity:1; }
+    100% { transform:rotateY(0) scale(1) translateZ(0); opacity:1; }
+  }
+  /* 页脚 */
+  footer { display:flex; justify-content:space-between; align-items:center;
+    margin-top:14px; padding-top:10px; border-top:1px solid rgba(0,150,220,.14);
+    font-size:11px; color:#4f6d8a; letter-spacing:.4px; }
+  footer b { color:#8fb8d8; font-weight:500; }
+  /* 季度详情层 */
+  #qdetail { position:absolute; inset:0; z-index:50; padding:26px 34px 22px;
+    background:radial-gradient(ellipse 1200px 700px at 50% -10%,rgba(0,120,200,.22),transparent 70%),#050b16;
+    display:flex; flex-direction:column; opacity:0; visibility:hidden;
+    transition:opacity .46s ease, visibility 0s linear .46s; }
+  #qdetail.on { opacity:1; visibility:visible; transition:opacity .46s ease, visibility 0s; }
+  .qd-head { display:flex; align-items:center; justify-content:space-between;
+    padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid rgba(0,190,255,.18);
+    position:relative; flex:0 0 auto; }
+  .qd-back { appearance:none; cursor:pointer; padding:7px 16px; font-family:inherit;
+    font-size:13px; color:#8fb8d8; background:rgba(0,120,190,.08);
+    border:1px solid rgba(0,150,220,.28); border-radius:4px; }
+  .qd-back:hover { color:#eaf6ff; background:rgba(0,190,255,.16); border-color:#00d4ff; }
+  .qd-title { font-size:30px; font-weight:600; color:#eaf6ff; letter-spacing:2px;
+    text-shadow:0 0 22px rgba(0,190,255,.5); }
+  .qd-title span { color:#00d4ff; }
+  .qd-sub { font-size:12.5px; color:#5f7d9c; margin-top:4px; letter-spacing:.8px; }
+  .qd-hint { font-size:11px; color:#3f5a75; margin-top:3px; }
+  .qd-kpis { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-bottom:14px; flex:0 0 auto; }
+  .qd-kpi { padding:11px 13px; background:linear-gradient(135deg,rgba(14,30,52,.95),rgba(8,17,30,.95));
+    border:1px solid rgba(0,150,220,.2); border-top:2px solid #4f6d8a; border-radius:4px; }
+  .qd-kn { font-size:12px; color:#8fb8d8; letter-spacing:.5px; margin-bottom:6px; }
+  .qd-kv { font-size:23px; font-weight:600; color:#eaf6ff; line-height:1; }
+  .qd-kv small { font-size:11.5px; color:#5f7d9c; font-weight:400; margin-left:4px; }
+  .qd-kb { display:flex; justify-content:space-between; align-items:center;
+    margin-top:7px; font-size:11px; color:#4f6d8a; }
+  .qd-kb b { font-size:13px; font-weight:600; }
+  .c-na { color:#4f6d8a; }
+  .qd-main { flex:1; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr;
+    gap:14px; min-height:0; }
+  .qd-panel { background:linear-gradient(180deg,rgba(12,26,46,.92),rgba(8,18,32,.92));
+    border:1px solid rgba(0,150,220,.22); border-radius:4px; padding:12px 15px;
+    display:flex; flex-direction:column; min-height:0; position:relative; }
+  .qd-panel::before,.qd-panel::after { content:''; position:absolute; width:12px; height:12px;
+    border-color:#00d4ff; border-style:solid; opacity:.7; }
+  .qd-panel::before { top:-1px; left:-1px; border-width:2px 0 0 2px; }
+  .qd-panel::after { bottom:-1px; right:-1px; border-width:0 2px 2px 0; }
+  .qd-panel h2 { font-size:14px; font-weight:500; letter-spacing:1.4px; color:#9dc6e6;
+    margin-bottom:10px; display:flex; align-items:center; gap:8px; flex:0 0 auto; }
+  .qd-panel h2::before { content:''; width:3px; height:13px; background:#00d4ff; box-shadow:0 0 8px #00d4ff; }
+  .qd-panel h2 em { font-style:normal; font-size:11px; color:#4f6d8a; margin-left:auto; letter-spacing:.5px; }
+  .qd-chart { flex:1; min-height:0; }
+  .qd-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .qd-table th,.qd-table td { padding:6px 8px; text-align:center; border-bottom:1px solid rgba(0,150,220,.12); }
+  .qd-table th { color:#5f7d9c; font-weight:500; font-size:11px; }
+  .qd-table td.lbl { text-align:left; color:#8fb8d8; }
+  .qd-table-wrap { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; }
+  .qd-oc-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; }
+  .qd-oc-box { padding:8px 10px; border-radius:7px; border:1px solid rgba(255,255,255,.07);
+    background:rgba(255,255,255,.02); min-height:60px; }
+  .qd-oc-box .hd { display:flex; align-items:baseline; gap:6px; margin-bottom:6px; font-size:12px; }
+  .qd-oc-box .hd b { margin-left:auto; font-size:15px; }
+  .qd-insight { margin-top:14px; padding:13px 17px; flex:0 0 auto; display:flex; gap:20px; align-items:center;
+    background:linear-gradient(90deg,rgba(0,120,190,.14),rgba(12,26,46,.9));
+    border:1px solid rgba(0,190,255,.24); border-left:4px solid #00d4ff; border-radius:4px; min-height:86px; }
+  .qd-ins-title { flex:0 0 230px; }
+  .qd-ins-title .q { font-size:32px; font-weight:600; color:#00d4ff; letter-spacing:1px; }
+  .qd-ins-title .n { font-size:16px; font-weight:600; color:#eaf6ff; margin-top:3px; letter-spacing:1px; }
+  .qd-ins-body { flex:1; font-size:12.5px; line-height:1.8; color:#9dc6e6; }
+  .qd-ins-tags { flex:0 0 240px; display:flex; flex-direction:column; gap:6px; }
+  .qd-tag { font-size:11.5px; padding:5px 9px; border-radius:3px; background:rgba(0,150,220,.1);
+    border-left:2px solid #4f6d8a; color:#7fa8c8; }
+  /* ===== Carry Pool 视图（参考层 · 不计入达成） ===== */
+  .mid-views { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; }
+  .mid-view { flex:1; min-height:0; display:flex; flex-direction:column; gap:18px; }
+  .mid-view.hidden { display:none; }
+  #poolView { gap:14px; }
+  .view-tabs { display:inline-flex; gap:0; border:1px solid rgba(34,211,238,.32); border-radius:4px;
+    overflow:hidden; background:rgba(34,211,238,.05); flex:0 0 auto; align-self:flex-start; }
+  .view-tabs button { appearance:none; border:0; cursor:pointer; padding:5px 16px; font-family:inherit;
+    font-size:12px; letter-spacing:.6px; background:transparent; color:#5f7d9c;
+    border-right:1px solid rgba(34,211,238,.2); transition:all .18s; }
+  .view-tabs button:last-child { border-right:0; }
+  .view-tabs button:hover { color:#a5f3fc; background:rgba(34,211,238,.10); }
+  .view-tabs button.on { color:#04121b; background:linear-gradient(180deg,#22d3ee,#0891b2);
+    font-weight:600; box-shadow:0 0 14px rgba(34,211,238,.4); }
+  .view-tabs button.on.pool { background:linear-gradient(180deg,#a78bfa,#7c3aed); box-shadow:0 0 14px rgba(167,139,250,.4); }
+  .notice { font-size:11px; letter-spacing:.4px; padding:4px 10px; border-radius:3px;
+    background:rgba(167,139,250,.10); border:1px solid rgba(167,139,250,.32); color:#c4b5fd; }
+  .pool-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:11px; flex:0 0 auto; }
+  .pool-kpi { padding:11px 13px; border-radius:6px;
+    background:linear-gradient(135deg,rgba(20,16,46,.95),rgba(10,10,26,.95));
+    border:1px solid rgba(167,139,250,.24); border-top:2px solid #a78bfa; }
+  .pool-kpi .pk-n { font-size:11px; color:#9d92c8; letter-spacing:.5px; }
+  .pool-kpi .pk-v { font-size:24px; font-weight:600; color:#ede9fe; line-height:1.1; margin-top:4px; }
+  .pool-kpi .pk-v small { font-size:11px; color:#9d92c8; font-weight:400; margin-left:3px; }
+  .pool-body { display:grid; grid-template-columns:300px 1fr; gap:14px; flex:1; min-height:0; }
+  #donut { width:100%; height:100%; min-height:200px; }
+  .pool-main { display:flex; flex-direction:column; gap:12px; min-height:0; }
+  .splitbar { display:flex; height:12px; border-radius:6px; overflow:hidden;
+    border:1px solid rgba(167,139,250,.3); flex:0 0 auto; }
+  .splitbar i { display:block; height:100%; }
+  .splitbar .sa { background:linear-gradient(90deg,#22d3ee,#0891b2); }
+  .splitbar .sb { background:linear-gradient(90deg,#a78bfa,#7c3aed); }
+  .split-lbl { display:flex; justify-content:space-between; font-size:11px; color:#9d92c8; margin-top:-7px; }
+  .plist-wrap { flex:1; min-height:0; overflow:auto; }
+  .plist { width:100%; border-collapse:collapse; font-size:12px; }
+  .plist th { color:#9d92c8; font-weight:500; font-size:10.5px; text-align:left;
+    padding:5px 8px; border-bottom:1px solid rgba(167,139,250,.22); position:sticky; top:0;
+    background:rgba(10,10,26,.96); letter-spacing:.4px; }
+  .plist td { padding:4px 8px; border-bottom:1px solid rgba(167,139,250,.09); color:#c8d8ea;
+    font-variant-numeric:tabular-nums; }
+  .plist td.idx { color:#5f6d8a; width:26px; }
+  .plist td.amt { text-align:right; color:#ede9fe; font-weight:600; }
+  .plist td.amt.blank { color:#5f6d8a; font-weight:400; font-style:italic; }
+  .ptag { display:inline-block; font-size:9.5px; padding:1px 7px; border-radius:8px; letter-spacing:.4px; }
+  .ptag.A { color:#67e8f9; background:rgba(34,211,238,.12); border:1px solid rgba(34,211,238,.35); }
+  .ptag.B { color:#c4b5fd; background:rgba(167,139,250,.12); border:1px solid rgba(167,139,250,.35); }
+  .pstage { font-size:10.5px; }
+  .pstage.potential { color:#34d399; } .pstage.bidding { color:#22d3ee; }
+  .pool-risk { flex:0 0 auto; font-size:11px; line-height:1.6; color:#c4b5fd;
+    padding:8px 11px; border-radius:4px; background:rgba(167,139,250,.08);
+    border-left:3px solid #a78bfa; }
+  .pool-risk b { color:#f0abfc; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <div>
+      <h1 id="title">MGD Sales Target <span>2027</span></h1>
+      <div class="sub" id="subtitle">—</div>
+    </div>
+    <div class="hdr-right">
+      <div class="lang-switch" id="langSwitch">
+        <button type="button" data-lang="zh">中文</button>
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="vi">VI</button>
+      </div>
+      <div class="hd-meta"><span id="syncBadge" class="sync-badge">○ —</span> <span id="lblSrc">—</span> <b>2027</b></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="col">
+      <div class="panel" style="flex:0 0 auto;">
+        <h2><span id="lblAnnual">—</span> <em>ANNUAL</em></h2>
+        <div class="gauge-wrap">
+          <div class="gauge-glow"></div>
+          <div id="gauge"></div>
+          <div class="gauge-center">
+            <div class="gauge-num" id="gaugeNum">—</div>
+            <div class="gauge-sub" id="gaugeSub">—</div>
+          </div>
+        </div>
+        <div class="gauge-foot">
+          <div><span id="lblTarget">—</span> <b id="gTarget">—</b></div>
+          <div><span id="lblGap">—</span> <b id="gGap">—</b></div>
+        </div>
+      </div>
+      <div class="panel" style="flex:1;">
+        <h2><span id="lblKpi">—</span> <em id="kpilbl">—</em></h2>
+        <div class="kpi-list" id="kpiList"></div>
+        <div class="note" id="note"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="view-tabs" id="viewTabs">
+        <button type="button" data-view="ach" class="on" id="tabAch">—</button>
+        <button type="button" data-view="pool" class="pool" id="tabPool">—</button>
+      </div>
+      <div class="mid-views">
+        <div class="mid-view" id="achView">
+          <div class="panel" style="flex:1;">
+            <h2><span id="lblTrend">—</span> <em id="lblUnit">—</em></h2>
+            <div id="trend"></div>
+          </div>
+          <div class="panel" style="flex:0 0 auto;">
+            <h2><span id="lblDeals">—</span> <em id="dealcnt">—</em></h2>
+            <div id="deals"></div>
+            <div class="deal-note" id="dealNote">—</div>
+          </div>
+          <div class="panel" style="flex:0 0 auto;">
+            <h2><span id="lblOutcome">—</span> <em id="outcomeSub">—</em></h2>
+            <div class="outcome-grid" id="mainOutcomes" style="margin:0 4px 2px;"></div>
+          </div>
+        </div>
+        <div class="mid-view hidden" id="poolView">
+          <div class="panel" style="flex:1; border-color:rgba(167,139,250,.3);">
+            <h2 style="color:#c4b5fd;"><span id="poolTitle">—</span> <em id="poolSub">—</em></h2>
+            <div class="notice" id="poolNotice" style="margin-bottom:10px;">—</div>
+            <div class="pool-kpis" id="poolKpis"></div>
+            <div class="pool-body">
+              <div class="panel" style="padding:8px 10px; border-color:rgba(167,139,250,.2);">
+                <div id="donut"></div>
+              </div>
+              <div class="pool-main">
+                <div>
+                  <div class="splitbar"><i class="sa" id="splitA"></i><i class="sb" id="splitB"></i></div>
+                  <div class="split-lbl"><span id="splitLblA">—</span><span id="splitLblB">—</span></div>
+                </div>
+                <div class="plist-wrap"><table class="plist" id="plist"></table></div>
+                <div class="pool-risk" id="poolRisk">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="panel" style="flex:1; padding-bottom:16px;">
+        <h2><span id="lblQuarterly">—</span> <em>QUARTERLY</em></h2>
+        <div class="q-col" id="qcol"></div>
+        <div class="q-card-hint" id="qdTip">—</div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div><span id="lblRule">—</span> <b id="fRule">—</b></div>
+    <div><span id="lblRo">—</span> · <b>MGD BMS v2</b></div>
+  </footer>
+
+  <!-- 季度详情层 -->
+  <div id="qdetail">
+    <div class="qd-head">
+      <button type="button" class="qd-back" id="qdBack">—</button>
+      <div style="text-align:center">
+        <div class="qd-title" id="qdTitle">—</div>
+        <div class="qd-sub" id="qdSub">—</div>
+        <div class="qd-hint" id="qdHint">—</div>
+      </div>
+      <div class="lang-switch" id="langSwitchQ">
+        <button type="button" data-lang="zh">中文</button>
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="vi">VI</button>
+      </div>
+    </div>
+    <div class="qd-kpis" id="qdKpis"></div>
+    <div class="qd-main">
+      <div class="qd-panel">
+        <h2 id="qdAchTitle">—</h2>
+        <div class="qd-chart" id="qdAchChart"></div>
+      </div>
+      <div class="qd-panel">
+        <h2 id="qdDetailTitle">—</h2>
+        <div class="qd-table-wrap" id="qdDetailTable"></div>
+      </div>
+      <div class="qd-panel">
+        <h2 id="qdMonthTitle">—</h2>
+        <div class="qd-chart" id="qdMonthChart"></div>
+      </div>
+      <div class="qd-panel">
+        <h2 id="qdDealsTitle">—</h2>
+        <div class="qd-table-wrap" id="qdDealsTable"></div>
+      </div>
+    </div>
+    <div class="qd-panel" style="flex:0 0 auto; margin-top:14px;">
+      <h2 id="qdOutcomeTitle">—</h2>
+      <div class="qd-oc-grid" id="qdOutcomes"></div>
+    </div>
+    <div class="qd-insight" id="qdInsight"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var C = { cyan:'#00d4ff', green:'#25d07a', amber:'#ffb340', red:'#ff5f6d', grey:'#4f6d8a' };
+  var QN = ['Q1','Q2','Q3','Q4'];
+  var QEND = ['03-31','06-30','09-30','12-31'];
+  var MONTHS = [['01','02','03'],['04','05','06'],['07','08','09'],['10','11','12']];
+
+  // 2027 目标：收入 1600÷4=400 均分；其他同 2026。实际全部待录入(null)。
+  var T = { revenue:1600, bidA:16, bidB:16, newContacts:160, events:14, bms:100, interactions:600 };
+  var QREV = [400,400,400,400];
+  var PEND = [null,null,null,null];
+  var A = {
+    revenue:PEND.slice(), bidA:PEND.slice(), bidB:PEND.slice(),
+    newContacts:PEND.slice(), events:PEND.slice(), bms:PEND.slice(), interactions:PEND.slice()
+  };
+
+  var I18N = {
+    zh: {
+      subtitle:'销售目标达成看板 · 2027 实际数据待签约后由 BMS v2 实时填入',
+      lblSrc:'口径', sync:'○ 待数据 · Mockup', annual:'全年达成', kpi:'KPI 达成', kpilbl:'6 项指标',
+      target:'年度目标', gap:'待达成缺口', trend:'季度收入 · 目标 vs 实际', lblUnit:'单位 B VND',
+      deals:'中标项目明细', dealcnt:'—', dealNote:'2027 暂无中标记录，签约后自动归季显示。',
+      outcome:'项目终态 · PFU', outcomeSub:'暂无终态记录',
+      quarterly:'季度业绩', qdTip:'点击任一季度卡，查看该季 6 项 KPI 达标对比 →',
+      rule:'口径：收入=PFU Won 归季；季度目标 400=1600÷4 均分（可由云端覆盖）',
+      ro:'数据来源', pend:'待达成', run:'进行中', over:'超额', risk:'落后', severe:'严重落后',
+      qActual:'实际', qTarget:'目标', qWon:'中标', qRate:'达成率', qMetaTarget:'目标',
+      kpis:[
+        {n:'投标 A',u:'项'}, {n:'投标 B',u:'项'}, {n:'新客户',u:'家'},
+        {n:'商会活动',u:'场'}, {n:'BMS 系统',u:'%'}, {n:'客户互动',u:'次'}
+      ],
+      note:'年度目标 1600 B · 季度目标 400×4 · <i>实际全部待录入（方案 A）</i>',
+      oc:['中标 Won','关闭 Close','取消 Cancel','拒绝 Refuse'],
+      tabAch:'达成概览', tabPool:'Carry Pool', poolTitle:'2026 Carry Pool · 2027 参考',
+      poolSub:'UNDECIDED · 15 PROJECTS', poolNotice:'⚠ 参考层 · 未定案项目 · 不计入达成率 / 不是已签业绩',
+      poolLabel:'池项目', poolValue:'池估值', poolA:'A 池', poolB:'B 池',
+      stageP:'Potential', stageB:'Bidding', colProj:'项目', colCat:'池', colStage:'阶段', colAmt:'金额 (B)',
+      splitA:'A · 2,816.9 B', splitB:'B · 550.7 B',
+      riskLabel:'集中度风险：', riskBody:'SB LMX 870 B + ROCHDALE SPEARS 763 B = 1,633 B，占池 48.5%；另有 4 项金额未填。',
+      snapshot:'数据源：Sales-Strategy-2027 快照 2026-12-08 · 原样展示，不计入达成',
+      qd:{
+        back:'← 返回全年', title:'季度深度分析', hint:'2027 实际待录入 · 达成对比骨架已就绪',
+        ach:'KPI 达成率', achEm:'vs 季度目标', detail:'KPI 详情', month:'月度节奏', deals:'本季中标',
+        outcome:'项目终态 · PFU', insTitle:'单季洞察', insName:'待数据',
+        insBody:'该季度尚无实际签约数据。收入按 PFU Won 归季；季度收入目标默认 400 B（1600÷4，可由云端 revenueQuarters 覆盖）。有签约后将自动计算 6 项 KPI 达成率与月度节奏。',
+        tags:['数据待录入','目标已就绪','对比骨架已搭好'],
+        colName:'指标', colActual:'实际', colTarget:'季度目标', colRate:'达成率', colStatus:'状态',
+        colDeal:'项目', colAmt:'金额 (B)', colQtr:'归属月'
+      }
+    },
+    en: {
+      subtitle:'Sales Target Achievement · 2027 actuals pending, filled live from BMS v2 once signed',
+      lblSrc:'Basis', sync:'○ Pending · Mockup', annual:'Annual Achievement', kpi:'KPI Achievement', kpilbl:'6 items',
+      target:'Annual Target', gap:'Gap to Target', trend:'Quarterly Revenue · Target vs Actual', lblUnit:'Unit B VND',
+      deals:'Won Projects', dealcnt:'—', dealNote:'No won projects in 2027 yet; auto-assigned by quarter once signed.',
+      outcome:'Project Outcomes · PFU', outcomeSub:'No outcome records',
+      quarterly:'Quarterly Performance', qdTip:'Click any quarter card to see its 6-KPI target vs actual →',
+      rule:'Basis: revenue = PFU Won by quarter; quarterly target 400 = 1600÷4 even split (cloud-overridable)',
+      ro:'Source', pend:'Pending', run:'In progress', over:'Exceeded', risk:'Behind', severe:'Critical',
+      qActual:'Actual', qTarget:'Target', qWon:'Won', qRate:'Achievement', qMetaTarget:'Target',
+      kpis:[
+        {n:'Bids A',u:''}, {n:'Bids B',u:''}, {n:'New Contacts',u:''},
+        {n:'Chamber Events',u:''}, {n:'BMS System',u:'%'}, {n:'Interactions',u:''}
+      ],
+      note:'Annual target 1600 B · quarterly 400×4 · <i>actuals all pending (Option A)</i>',
+      oc:['Won','Close','Cancel','Refuse'],
+      tabAch:'Achievement', tabPool:'Carry Pool', poolTitle:'2026 Carry Pool · for 2027 reference',
+      poolSub:'UNDECIDED · 15 PROJECTS', poolNotice:'⚠ Reference only · undecided projects · NOT counted in achievement / not signed revenue',
+      poolLabel:'Projects', poolValue:'Pool value', poolA:'Pool A', poolB:'Pool B',
+      stageP:'Potential', stageB:'Bidding', colProj:'Project', colCat:'Pool', colStage:'Stage', colAmt:'Amount (B)',
+      splitA:'A · 2,816.9 B', splitB:'B · 550.7 B',
+      riskLabel:'Concentration risk: ', riskBody:'SB LMX 870 B + ROCHDALE SPEARS 763 B = 1,633 B (48.5% of pool); 4 projects have blank amounts.',
+      snapshot:'Source: Sales-Strategy-2027 snapshot 2026-12-08 · shown as-is, not counted in achievement',
+      qd:{
+        back:'← Back to Annual', title:'Quarter Deep Dive', hint:'2027 actuals pending · comparison skeleton ready',
+        ach:'KPI Achievement', achEm:'vs quarterly target', detail:'KPI Detail', month:'Monthly Rhythm', deals:'Won Deals This Quarter',
+        outcome:'Project Outcomes · PFU', insTitle:'Quarter Insight', insName:'Pending',
+        insBody:'No signed data for this quarter yet. Revenue is assigned to quarters by PFU Won; quarterly revenue target defaults to 400 B (1600÷4, cloud-overridable via revenueQuarters). Once signed, the 6-KPI achievement and monthly rhythm are computed automatically.',
+        tags:['Data pending','Targets ready','Comparison skeleton ready'],
+        colName:'KPI', colActual:'Actual', colTarget:'Qtr Target', colRate:'Achievement', colStatus:'Status',
+        colDeal:'Project', colAmt:'Amount (B)', colQtr:'Month'
+      }
+    },
+    vi: {
+      subtitle:'Bảng theo dõi mục tiêu · số liệu thực tế 2027 chờ ký kết, tự động cập nhật từ BMS v2',
+      lblSrc:'Căn cứ', sync:'○ Chờ dữ liệu · Mockup', annual:'Đạt được cả năm', kpi:'KPI đạt được', kpilbl:'6 chỉ số',
+      target:'Mục tiêu năm', gap:'Khoảng cách', trend:'Doanh thu theo quý · Mục tiêu vs Thực tế', lblUnit:'Đơn vị B VND',
+      deals:'Dự án trúng thầu', dealcnt:'—', dealNote:'Chưa có dự án trúng thầu năm 2027; tự động xếp theo quý khi ký kết.',
+      outcome:'Kết quả dự án · PFU', outcomeSub:'Chưa có kết quả',
+      quarterly:'Hiệu suất theo quý', qdTip:'Nhấn vào thẻ quý để xem so sánh 6 KPI của quý đó →',
+      rule:'Căn cứ: doanh thu = PFU Won theo quý; mục tiêu quý 400 = 1600÷4 chia đều (có thể ghi đè trên cloud)',
+      ro:'Nguồn', pend:'Chờ dữ liệu', run:'Đang tiến hành', over:'Vượt', risk:'Chậm', severe:'Nghiêm trọng',
+      qActual:'Thực tế', qTarget:'Mục tiêu', qWon:'Trúng thầu', qRate:'Tỷ lệ đạt', qMetaTarget:'Mục tiêu',
+      kpis:[
+        {n:'Đấu thầu A',u:''}, {n:'Đấu thầu B',u:''}, {n:'Khách mới',u:''},
+        {n:'Sự kiện Phòng thương mại',u:''}, {n:'Hệ thống BMS',u:'%'}, {n:'Tương tác KH',u:''}
+      ],
+      note:'Mục tiêu năm 1600 B · mục tiêu quý 400×4 · <i>thực tế đều chờ nhập (Phương án A)</i>',
+      oc:['Trúng Won','Đóng Close','Hủy Cancel','Từ chối Refuse'],
+      tabAch:'Đạt được', tabPool:'Carry Pool', poolTitle:'Carry Pool 2026 · tham khảo 2027',
+      poolSub:'CHƯA QUYẾT ĐỊNH · 15 DỰ ÁN', poolNotice:'⚠ Chỉ tham khảo · dự án chưa quyết định · KHÔNG tính vào tỷ lệ đạt / không phải doanh thu đã ký',
+      poolLabel:'Dự án', poolValue:'Giá trị池', poolA:'Nhóm A', poolB:'Nhóm B',
+      stageP:'Potential', stageB:'Bidding', colProj:'Dự án', colCat:'Nhóm', colStage:'Giai đoạn', colAmt:'Số tiền (B)',
+      splitA:'A · 2,816.9 B', splitB:'B · 550.7 B',
+      riskLabel:'Rủi ro tập trung: ', riskBody:'SB LMX 870 B + ROCHDALE SPEARS 763 B = 1,633 B (48.5% nhóm); 4 dự án chưa có số tiền.',
+      snapshot:'Nguồn: snapshot Sales-Strategy-2027 2026-12-08 · hiển thị nguyên bản, không tính vào đạt được',
+      qd:{
+        back:'← Về cả năm', title:'Phân tích chi tiết quý', hint:'Thực tế 2027 chờ nhập · khung so sánh đã sẵn',
+        ach:'Tỷ lệ đạt KPI', achEm:'vs mục tiêu quý', detail:'Chi tiết KPI', month:'Nhịp hàng tháng', deals:'Thầu quý này',
+        outcome:'Kết quả dự án · PFU', insTitle:'Nhận xét quý', insName:'Chờ dữ liệu',
+        insBody:'Quý này chưa có dữ liệu ký kết. Doanh thu được xếp theo quý qua PFU Won; mục tiêu doanh thu mặc định 400 B (1600÷4, có thể ghi đè qua revenueQuarters). Khi có ký kết, tỷ lệ đạt 6 KPI và nhịp tháng sẽ được tính tự động.',
+        tags:['Chờ dữ liệu','Mục tiêu sẵn','Khung so sánh sẵn'],
+        colName:'Chỉ số', colActual:'Thực tế', colTarget:'Mục tiêu quý', colRate:'Tỷ lệ đạt', colStatus:'Trạng thái',
+        colDeal:'Dự án', colAmt:'Số tiền (B)', colQtr:'Tháng'
+      }
+    }
+  };
+
+  var LANG = 'zh';
+  try { var q = new URLSearchParams(location.search).get('lang'); if(q && I18N[q]) LANG=q; } catch(e){}
+  var TXT = function(){ return I18N[LANG]; };
+  function fmt(v){ return (v===null||v===undefined) ? '—' : (typeof v==='number' ? v.toLocaleString('en-US',{maximumFractionDigits:1}) : v); }
+  function setTxt(id, v){ var el=document.getElementById(id); if(el) el.textContent=v; }
+  function setHTML(id, v){ var el=document.getElementById(id); if(el) el.innerHTML=v; }
+
+  // ---- Carry Pool 数据（来自 Sales-Strategy-2027 快照 2026-12-08，原样展示，不计入达成）----
+  var POOL = [
+    {n:'HP-VSIP3',           c:'B', s:'bidding',   a:88.7},
+    {n:'PROMEA - Leveling Pkg', c:'B', s:'bidding', a:20.0},
+    {n:'GHHY',               c:'A', s:'bidding',   a:150.0},
+    {n:'ROCHDALE SPEARS',    c:'A', s:'potential', a:763.0},
+    {n:'SB LMX',             c:'A', s:'bidding',   a:870.0},
+    {n:'Firewall System',    c:'A', s:'bidding',   a:2.9},
+    {n:'Gainwell Phase 2',   c:'B', s:'bidding',   a:333.0},
+    {n:'CTP- NT',            c:'B', s:'bidding',   a:null},
+    {n:'Treasure',           c:'A', s:'potential', a:288.0},
+    {n:'TV Pharm',           c:'A', s:'potential', a:null},
+    {n:'Okia-Lg',            c:'B', s:'bidding',   a:109.0},
+    {n:'TDF-P2',             c:'A', s:'bidding',   a:523.0},
+    {n:'Dong Nam Warehouse', c:'A', s:'bidding',   a:220.0},
+    {n:'HLF',                c:'A', s:'bidding',   a:null},
+    {n:'Fujita',             c:'A', s:'bidding',   a:null}
+  ];
+  var POOL_K = { count:15, total:3367.6, aAmt:2816.9, bAmt:550.7, potential:3, bidding:12, blank:4 };
+  var VIEW='ach', donutChart=null;
+  function drawPool(){
+    var t=TXT();
+    setTxt('tabAch', t.tabAch); setTxt('tabPool', t.tabPool+' · '+POOL_K.count);
+    setTxt('poolTitle', t.poolTitle); setTxt('poolSub', t.poolSub);
+    setTxt('poolNotice', t.poolNotice);
+    var kpiArr=[
+      {n:t.poolLabel, v:POOL_K.count, u:''},
+      {n:t.poolValue, v:fmt(POOL_K.total), u:'B'},
+      {n:t.poolA, v:fmt(POOL_K.aAmt), u:'B'},
+      {n:t.poolB, v:fmt(POOL_K.bAmt), u:'B'}
+    ];
+    setHTML('poolKpis', kpiArr.map(function(k){
+      return '<div class="pool-kpi"><div class="pk-n">'+k.n+'</div><div class="pk-v">'+k.v+(k.u?'<small>'+k.u+'</small>':'')+'</div></div>';
+    }).join(''));
+    setTxt('splitLblA', t.splitA); setTxt('splitLblB', t.splitB);
+    document.getElementById('splitA').style.width=(POOL_K.aAmt/POOL_K.total*100)+'%';
+    document.getElementById('splitB').style.width=(POOL_K.bAmt/POOL_K.total*100)+'%';
+    var sorted=POOL.slice().sort(function(x,y){ return (y.a||0)-(x.a||0); });
+    var rows='';
+    for(var i=0;i<sorted.length;i++){
+      var p=sorted[i];
+      rows += '<tr><td class="idx">'+(i+1)+'</td><td>'+p.n+'</td>'+
+        '<td><span class="ptag '+p.c+'">'+p.c+'</span></td>'+
+        '<td><span class="pstage '+p.s+'">'+(p.s==='potential'?t.stageP:t.stageB)+'</span></td>'+
+        '<td class="amt'+(p.a===null?' blank':'')+'">'+(p.a===null?'—':fmt(p.a))+'</td></tr>';
+    }
+    setHTML('plist', '<thead><tr><th>#</th><th>'+t.colProj+'</th><th>'+t.colCat+'</th><th>'+t.colStage+'</th><th style="text-align:right">'+t.colAmt+'</th></tr></thead><tbody>'+rows+'</tbody>');
+    setHTML('poolRisk', '<b>'+t.riskLabel+'</b>'+t.riskBody+'<br><span style="color:#7c6fa8;font-size:10.5px">'+t.snapshot+'</span>');
+    var del=document.getElementById('donut');
+    if(!donutChart) donutChart=echarts.init(del);
+    donutChart.setOption({
+      animationDuration:500,
+      tooltip:{trigger:'item', backgroundColor:'rgba(8,18,32,.95)', borderColor:'#4c1d95',
+        textStyle:{color:'#c8d8ea',fontSize:11}},
+      series:[{
+        type:'pie', radius:['52%','76%'], center:['50%','50%'],
+        label:{color:'#c4b5fd', fontSize:11, formatter:'{b}\n{c}'},
+        labelLine:{lineStyle:{color:'#6d5fa8'}},
+        data:[
+          {value:POOL_K.potential, name:t.stageP, itemStyle:{color:'#34d399'}},
+          {value:POOL_K.bidding, name:t.stageB, itemStyle:{color:'#22d3ee'}}
+        ]
+      }],
+      graphic:[{type:'text', left:'center', top:'46%',
+        style:{text:POOL_K.count+'', fill:'#ede9fe', fontSize:30, fontWeight:600, textAlign:'center'}},
+        {type:'text', left:'center', top:'56%',
+        style:{text:t.poolLabel, fill:'#9d92c8', fontSize:11, textAlign:'center'}}]
+    }, true);
+  }
+  function setView(v){
+    VIEW=v;
+    document.getElementById('achView').classList.toggle('hidden', v!=='ach');
+    document.getElementById('poolView').classList.toggle('hidden', v!=='pool');
+    var bs=document.querySelectorAll('#viewTabs button');
+    for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-view')===v);
+    if(v==='pool'){ drawPool(); window.setTimeout(function(){ if(donutChart) donutChart.resize(); }, 30); }
+  }
+  document.getElementById('viewTabs').addEventListener('click', function(e){
+    var b=e.target.closest('button[data-view]'); if(b) setView(b.getAttribute('data-view'));
+  });
+
+  // ---- 仪表盘 ----
+  var gEl = document.getElementById('gauge');
+  var gauge = echarts.init(gEl);
+  function drawGauge(){
+    gauge.setOption({
+      series:[{
+        type:'gauge', startAngle:210, endAngle:-30, radius:'94%', center:['50%','62%'],
+        min:0, max:100,
+        axisLine:{lineStyle:{width:14, color:[[1,'rgba(0,150,220,.16)']]}},
+        progress:{show:true, width:14, roundCap:true,
+          itemStyle:{color:new echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:C.cyan},{offset:1,color:C.green}])}},
+        pointer:{show:false}, axisTick:{show:false}, splitLine:{show:false}, axisLabel:{show:false},
+        title:{show:false}, detail:{show:false}, data:[{value:0}]
+      }]
+    }, true);
+  }
+
+  // ---- 趋势图 ----
+  var trendEl = document.getElementById('trend');
+  var trend = echarts.init(trendEl);
+  function drawTrend(){
+    var t = TXT();
+    trend.setOption({
+      animationDuration:600,
+      grid:{left:54,right:64,top:46,bottom:36},
+      legend:{data:[t.qActual,t.qTarget,t.gap], top:6, textStyle:{color:'#7fa8c8',fontSize:11}, itemWidth:14, itemHeight:8},
+      tooltip:{trigger:'axis', backgroundColor:'rgba(8,18,32,.95)', borderColor:'#1d3550',
+        textStyle:{color:'#c8d8ea',fontSize:12}},
+      xAxis:{type:'category', data:QN.map(function(q,i){return q+'\n'+QEND[i];}),
+        axisLine:{lineStyle:{color:'rgba(0,150,220,.3)'}}, axisLabel:{color:'#5f7d9c',fontSize:11,lineHeight:14}, axisTick:{show:false}},
+      yAxis:[
+        {type:'value', name:t.qActual+' (B)', min:0, max:500, interval:100,
+          nameTextStyle:{color:'#4f6d8a',fontSize:10}, axisLabel:{color:'#4f6d8a',fontSize:10},
+          splitLine:{lineStyle:{color:'rgba(0,150,220,.08)'}}},
+        {type:'value', name:'Cum (B)', min:0, max:1800, interval:300,
+          nameTextStyle:{color:'#4f6d8a',fontSize:10}, axisLabel:{color:'#4f6d8a',fontSize:10}, splitLine:{show:false}}
+      ],
+      graphic:[{type:'text', left:'center', top:'46%',
+        style:{text:t.pend+' / '+t.qActual+' —', fill:'rgba(127,168,200,.35)', fontSize:26, fontWeight:600}}],
+      series:[
+        {name:t.qActual, type:'bar', barWidth:38, data:[0,0,0,0], z:3,
+          itemStyle:{borderRadius:[4,4,0,0], color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:C.cyan},{offset:1,color:'rgba(0,212,255,.15)'}])},
+          label:{show:true, position:'top', color:'#5f7d9c', fontSize:11, formatter:function(){return '—';}}},
+        {name:t.qTarget, type:'line', data:QREV, symbol:'circle', symbolSize:6, z:4,
+          lineStyle:{color:'rgba(255,179,64,.8)', width:1.8, type:'dashed'}, itemStyle:{color:C.amber},
+          label:{show:true, position:'top', color:C.amber, fontSize:11, formatter:'{c}'}},
+        {name:t.gap, type:'line', yAxisIndex:1, data:[null,null,null,null], symbol:'none', z:2,
+          lineStyle:{color:C.green, width:2}, areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(37,208,122,.25)'},{offset:1,color:'rgba(37,208,122,0)'}])},
+          smooth:true}
+      ]
+    }, true);
+  }
+
+  // ---- KPI 卡（全年累计，实际 pending）----
+  function drawKpis(){
+    var t=TXT(), html='';
+    var keys=['bidA','bidB','newContacts','events','bms','interactions'];
+    for(var i=0;i<keys.length;i++){
+      var k=keys[i];
+      html += '<div class="kpi-row"><div class="kpi-top">'+
+        '<span class="kpi-name">'+t.kpis[i].n+'</span>'+
+        '<span class="kpi-val">—<small>/ '+fmt(T[k])+(t.kpis[i].u?(t.kpis[i].u==='%'?'%':''):'')+'</small></span></div>'+
+        '<div class="kpi-bar"><div class="kpi-fill st-na" style="width:0%"></div></div>'+
+        '<div class="kpi-pct st-na" style="text-align:right">—</div></div>';
+    }
+    setHTML('kpiList', html);
+    setHTML('note', t.note);
+  }
+
+  // ---- 中标表 / PFU（空态）----
+  function drawDeals(){
+    var t=TXT();
+    setHTML('deals', '<table class="empty-tbl"><thead><tr><th>'+t.qd.colDeal+'</th><th>'+t.qd.colAmt+'</th><th>'+t.qd.colQtr+'</th></tr></thead>'+
+      '<tbody><tr><td colspan="3">— '+t.pend+' —</td></tr></tbody></table>');
+    setTxt('dealNote', t.dealNote);
+  }
+  function drawOutcomes(elId, cls){
+    var t=TXT(), html='';
+    for(var i=0;i<4;i++){
+      html += '<div class="oc-box '+cls[i]+'"><div class="oc-hd"><span class="n">'+t.oc[i]+'</span><span class="c">—</span></div>'+
+        '<div class="oc-empty">'+t.pend+'</div></div>';
+    }
+    setHTML(elId, html);
+  }
+
+  // ---- 季度卡 ----
+  function statusFor(i){
+    return {cls:'pend', label:TXT().pend};
+  }
+  function drawQuarters(){
+    var t=TXT(), html='';
+    for(var i=0;i<4;i++){
+      var s=statusFor(i);
+      html += '<div class="qcard '+s.cls+'" data-q="'+QN[i]+'">'+
+        '<div class="q-name">'+QN[i]+' <span>'+T.revenue+'</span></div>'+
+        '<span class="q-tag">'+s.label+'</span>'+
+        '<div class="q-actual">—<small>B</small></div>'+
+        '<div class="q-meta">'+t.qMetaTarget+' '+fmt(QREV[i])+' B · '+t.qWon+' —</div>'+
+        '<div class="q-bar"><i style="width:0%;background:'+C.grey+'"></i></div>'+
+        '<div class="q-foot"><span>'+t.qRate+'</span><b class="c-na">—</b></div>'+
+      '</div>';
+    }
+    setHTML('qcol', html);
+    var cards=document.querySelectorAll('#qcol .qcard');
+    for(var j=0;j<cards.length;j++){
+      (function(idx){ cards[idx].addEventListener('click', function(){ openQDetail(idx, this); }); })(j);
+    }
+  }
+
+  // ---- 静态文案 ----
+  function paintStatic(){
+    var t=TXT();
+    setTxt('subtitle', t.subtitle);
+    setTxt('lblSrc', t.lblSrc);
+    setTxt('syncBadge', t.sync);
+    setTxt('lblAnnual', t.annual);
+    setTxt('lblKpi', t.kpi); setTxt('kpilbl', t.kpilbl);
+    setTxt('lblTarget', t.target); setTxt('gTarget', fmt(T.revenue)+' B');
+    setTxt('lblGap', t.gap); setTxt('gGap', '—');
+    setTxt('lblTrend', t.trend); setTxt('lblUnit', t.lblUnit);
+    setTxt('lblDeals', t.deals); setTxt('dealcnt', t.dealc);
+    setTxt('lblOutcome', t.outcome); setTxt('outcomeSub', t.outcomeSub);
+    setTxt('lblQuarterly', t.quarterly); setTxt('qdTip', t.qdTip);
+    setTxt('lblRule', t.rule); setTxt('fRule', fmt(T.revenue)+' B');
+    setTxt('lblRo', t.ro);
+    setTxt('gaugeNum', '—'); setTxt('gaugeSub', t.pend);
+    var bs=document.querySelectorAll('#langSwitch button, #langSwitchQ button');
+    for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-lang')===LANG);
+    document.documentElement.lang = LANG;
+  }
+
+  function render(){
+    paintStatic(); drawGauge(); drawTrend(); drawKpis(); drawDeals();
+    drawOutcomes('mainOutcomes',['oc-won','oc-close','oc-cancel','oc-refuse']);
+    drawQuarters(); drawPool();
+    if(qdOpen) renderQDetail(qdIdx, true);
+  }
+
+  // ---- 季度详情层 ----
+  var qdOpen=false, qdIdx=0, flippingCard=null;
+  var achChart=null, monthChart=null;
+  function openQDetail(i, card){
+    qdIdx=i; qdOpen=true;
+    var col=document.getElementById('qcol');
+    col.classList.add('fade-siblings');
+    flippingCard=card;
+    card.classList.remove('unflipping'); void card.offsetWidth; card.classList.add('flipping');
+    setTxt('qdBack', TXT().qd.back);
+    window.setTimeout(function(){ document.getElementById('qdetail').classList.add('on'); }, 60);
+    window.setTimeout(function(){ renderQDetail(i); }, 280);
+    try{ history.replaceState(null,'','?q='+QN[i]+'&lang='+LANG); }catch(e){}
+  }
+  function closeQDetail(){
+    document.getElementById('qdetail').classList.remove('on');
+    var col=document.getElementById('qcol');
+    col.classList.remove('fade-siblings');
+    if(flippingCard){ flippingCard.classList.remove('flipping'); void flippingCard.offsetWidth; flippingCard.classList.add('unflipping'); }
+    qdOpen=false;
+    window.setTimeout(function(){
+      if(flippingCard){ flippingCard.classList.remove('unflipping'); flippingCard=null; }
+    }, 640);
+    try{ history.replaceState(null,'','?lang='+LANG); }catch(e){}
+  }
+  function qdKpis(i){
+    var t=TXT(), keys=['bidA','bidB','newContacts','events','bms','interactions'], html='';
+    for(var n=0;t.kpis&&n<keys.length;n++){
+      var k=keys[n], qt=(k==='bms')?100:T[k]/4;
+      html += '<div class="qd-kpi"><div class="qd-kn">'+t.kpis[n].n+'</div>'+
+        '<div class="qd-kv">—<small>'+(t.kpis[n].u||'')+'</small></div>'+
+        '<div class="qd-kb"><span>'+t.qd.colTarget+' '+fmt(qt)+'</span><b class="c-na">—</b></div></div>';
+    }
+    return html;
+  }
+  function renderQDetail(i, silent){
+    var t=TXT(), d=t.qd;
+    setTxt('qdTitle', QN[i]+' '+T.revenue);
+    setTxt('qdSub', t.annual+' · '+QN[i]+' · '+fmt(QREV[i])+' B '+t.qTarget);
+    setTxt('qdHint', d.hint);
+    setHTML('qdKpis', qdKpis(i));
+    setTxt('qdAchTitle', d.ach); setTxt('qdDetailTitle', d.detail);
+    setTxt('qdMonthTitle', d.month); setTxt('qdDealsTitle', d.deals);
+    setTxt('qdOutcomeTitle', d.outcome);
+    drawOutcomes('qdOutcomes',['oc-won','oc-close','oc-cancel','oc-refuse']);
+
+    // KPI 横条（全 pending）
+    var achEl=document.getElementById('qdAchChart');
+    if(!achChart) achChart=echarts.init(achEl);
+    achChart.setOption({
+      animationDuration:400,
+      grid:{left:96,right:52,top:30,bottom:24},
+      xAxis:{type:'value',min:0,max:200,interval:50,axisLabel:{color:'#4f6d8a',fontSize:10,formatter:'{value}%'},
+        splitLine:{lineStyle:{color:'rgba(0,150,220,.08)'}}},
+      yAxis:{type:'category',data:t.kpis.map(function(k){return k.n;}).reverse(),
+        axisLabel:{color:'#8fb8d8',fontSize:11},axisLine:{show:false},axisTick:{show:false}},
+      series:[{type:'bar',data:[0,0,0,0,0,0],barWidth:16,itemStyle:{color:C.grey,borderRadius:[0,3,3,0]},
+        label:{show:true,position:'right',color:'#5f7d9c',fontSize:11,formatter:'—'},
+        markLine:{silent:true,symbol:'none',data:[{xAxis:100}],
+          lineStyle:{color:'rgba(255,179,64,.6)',type:'dashed',width:1},
+          label:{show:true,position:'insideEndTop',distance:4,formatter:'100%',color:C.amber,fontSize:10}}}]
+    }, true);
+
+    // 月度节奏（空）
+    var monEl=document.getElementById('qdMonthChart');
+    if(!monthChart) monthChart=echarts.init(monEl);
+    monthChart.setOption({
+      animationDuration:400,
+      grid:{left:46,right:20,top:30,bottom:30},
+      xAxis:{type:'category',data:MONTHS[i].map(function(m){return m+'/27';}),
+        axisLabel:{color:'#5f7d9c',fontSize:11},axisLine:{lineStyle:{color:'rgba(0,150,220,.3)'}},axisTick:{show:false}},
+      yAxis:{type:'value',min:0,max:600,interval:150,axisLabel:{color:'#4f6d8a',fontSize:10},
+        splitLine:{lineStyle:{color:'rgba(0,150,220,.08)'}}},
+      graphic:[{type:'text',left:'center',top:'48%',style:{text:d.pend||t.pend,fill:'rgba(127,168,200,.3)',fontSize:20}}],
+      series:[{type:'bar',data:[0,0,0],barWidth:40,itemStyle:{borderRadius:[4,4,0,0],color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:C.cyan},{offset:1,color:'rgba(0,212,255,.15)'}])}}]
+    }, true);
+
+    // KPI 明细表
+    var keys=['bidA','bidB','newContacts','events','bms','interactions'], rows='';
+    for(var n=0;n<keys.length;n++){
+      var k=keys[n], qt=(k==='bms')?100:T[k]/4;
+      rows += '<tr><td class="lbl">'+t.kpis[n].n+'</td><td>—</td><td>'+fmt(qt)+'</td><td class="c-na">—</td><td>'+t.pend+'</td></tr>';
+    }
+    setHTML('qdDetailTable', '<table class="qd-table"><thead><tr><th>'+d.colName+'</th><th>'+d.colActual+'</th><th>'+d.colTarget+'</th><th>'+d.colRate+'</th><th>'+d.colStatus+'</th></tr></thead><tbody>'+rows+'</tbody></table>');
+
+    // 本季中标表
+    setHTML('qdDealsTable', '<table class="qd-table"><thead><tr><th>'+d.colDeal+'</th><th>'+d.colAmt+'</th><th>'+d.colQtr+'</th></tr></thead><tbody><tr><td colspan="3" style="color:#3f5a75;padding:22px;font-style:italic">— '+t.pend+' —</td></tr></tbody></table>');
+
+    // 洞察卡
+    setHTML('qdInsight',
+      '<div class="qd-ins-title"><div class="q">'+QN[i]+'</div><div class="n">'+d.insName+'</div></div>'+
+      '<div class="qd-ins-body">'+d.insBody+'</div>'+
+      '<div class="qd-ins-tags">'+d.tags.map(function(x){return '<div class="qd-tag">'+x+'</div>';}).join('')+'</div>');
+  }
+
+  // ---- 事件 ----
+  document.getElementById('qdBack').addEventListener('click', closeQDetail);
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && qdOpen) closeQDetail(); });
+  function setLang(l){
+    if(!I18N[l]) return;
+    LANG=l;
+    try{ localStorage.setItem('st_lang', l); }catch(e){}
+    render();
+    var bs=document.querySelectorAll('#langSwitch button, #langSwitchQ button');
+    for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-lang')===l);
+    try{
+      var u=new URL(location.href); u.searchParams.set('lang',l); history.replaceState(null,'',u.toString());
+    }catch(e){}
+  }
+  ['langSwitch','langSwitchQ'].forEach(function(id){
+    document.getElementById(id).addEventListener('click', function(e){
+      var b=e.target.closest('button[data-lang]'); if(b) setLang(b.getAttribute('data-lang'));
+    });
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key==='1') setLang('zh'); else if(e.key==='2') setLang('en'); else if(e.key==='3') setLang('vi');
+  });
+  window.addEventListener('resize', function(){
+    gauge.resize(); trend.resize();
+    if(achChart) achChart.resize(); if(monthChart) monthChart.resize();
+    if(donutChart) donutChart.resize();
+  });
+
+  // ---- 启动 ----
+  try{ var sl=localStorage.getItem('st_lang'); if(sl && I18N[sl] && !new URLSearchParams(location.search).get('lang')) LANG=sl; }catch(e){}
+  render();
+  // URL ?view=pool 直达 Carry Pool 参考视图
+  try{ if(new URLSearchParams(location.search).get('view')==='pool') setView('pool'); }catch(e){}
+  // 缩放适配窗口
+  function fit(){
+    var s=Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    document.getElementById('stage').style.transform='translate(-50%,-50%) scale('+s+')';
+  }
+  window.addEventListener('resize', fit); fit();
+  // URL ?q= 直达
+  try{
+    var qq=new URLSearchParams(location.search).get('q'); var idx=QN.indexOf(qq);
+    if(idx>=0){ openQDetail(idx, document.querySelector('#qcol .qcard[data-q="'+qq+'"]')); }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
